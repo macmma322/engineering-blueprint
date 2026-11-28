@@ -4,8 +4,8 @@ This list is deliberately small. Every item remains subject to local review, exa
 
 | Capability | Purpose | Agents | Cost and security boundary | Official source |
 |---|---|---|---|---|
-| Vercel Skills | Discover, install and lock agent skills | Claude Code, Codex, Gemini CLI and others | Open-source CLI. Review skill content and telemetry settings before use. | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
-| Skillfish | Cross-agent discovery, bundles and restore manifests | Multiple agent CLIs | Open-source CLI. Review registry, GitHub access and telemetry before use. | [knoxgraeme/skillfish](https://github.com/knoxgraeme/skillfish) |
+| Vercel Skills 1.9.1 | Discover, install and lock agent skills | Claude Code, Codex, Gemini CLI and others | MIT package. Pin the package and each Git source commit. Review skill content and telemetry settings before use. | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
+| Skillfish 1.0.39 | Cross-agent discovery, bundles and restore manifests | Multiple agent CLIs | AGPL-3.0 package. Pin the package and each manifest ref. Review registry, GitHub access and telemetry before use. | [knoxgraeme/skillfish](https://github.com/knoxgraeme/skillfish) |
 | Gitleaks | Secret scanning for repositories and generated output | Any workflow with a local binary | Local scanning is preferred. Do not upload private source to hosted scanners. | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) |
 | OSV-Scanner | Dependency vulnerability checks | Any repository | Run against lockfiles and record the version. Review network and database behavior. | [google/osv-scanner](https://github.com/google/osv-scanner) |
 | Playwright | Browser and end-to-end verification | Web projects | Use synthetic accounts and isolated browsers. Never attach a personal browser profile. | [microsoft/playwright](https://github.com/microsoft/playwright) |
