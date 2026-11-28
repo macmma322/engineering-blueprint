@@ -35,6 +35,7 @@ Then fill in section 0 and delete what does not apply. Already have a
 | Setup guide          | [SETUP.md](SETUP.md)                                                     | [SETUP.bg.md](SETUP.bg.md)               |
 | The rules            | [CLAUDE.md](CLAUDE.md)                                                   | English only (agents read it as written) |
 | Capability catalogue | [CAPABILITIES.md](CAPABILITIES.md)                                      | [Български](CAPABILITIES.bg.md)       |
+| Skill manager guide   | [MANAGERS.md](MANAGERS.md)                                               |                                          |
 | Example project file | [examples/CLAUDE.project-example.md](examples/CLAUDE.project-example.md) |                                          |
 
 The guide covers prerequisites, new and existing projects, personal
@@ -45,6 +46,11 @@ Optional [profiles](PROFILES.md), [new/adopt/resume workflows](WORKFLOWS.md),
 provider-neutral adapter examples and a [sanitized manifest example](MANIFEST.example.json)
 extend the portable core. They are guidance and examples. They do not enforce
 permissions, install tools, grant model access or certify a capability.
+
+The [manager guide](MANAGERS.md) covers exact package versions, commit-pinned
+Vercel Skills and Skillfish installations, lockfile previews and the review
+boundary for a capability. Convenience commands that follow a moving branch
+are labelled as unpinned.
 
 **What it is not:** it does not install Claude Code, give access to models or
 configure other tools. It is plain Markdown that Claude Code reads as context.
