@@ -1,5 +1,5 @@
 {
-  "description": "Opt-in Gemini CLI hook example (verify against your installed authenticated Gemini CLI version; fall back to explicit CLI wrapper if unavailable).",
+  "description": "Opt-in Gemini CLI hook example in the same form as the Claude example: the provider's own session id and cwd come from the hook payload. Never use one fixed session id for all sessions. UNVERIFIED live: confirm the event names on your authenticated Gemini CLI before use.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${KS_SCRIPT_PATH}\" --config \"${KS_CONFIG_PATH}\" session-start --project \"${KS_PROJECT_ID}\" --provider gemini --session-id \"${KS_SESSION_ID:-gemini-active}\""
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event SessionStart"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event AfterAgent"
           }
         ]
       }
@@ -18,7 +31,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${KS_SCRIPT_PATH}\" --config \"${KS_CONFIG_PATH}\" session-end --project \"${KS_PROJECT_ID}\" --provider gemini --session-id \"${KS_SESSION_ID:-gemini-active}\""
+            "timeout": 30,
+            "command": "python \"${KS_LAUNCHER}\" hook --provider gemini --event SessionEnd"
           }
         ]
       }
