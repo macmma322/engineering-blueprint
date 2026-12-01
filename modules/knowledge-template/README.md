@@ -28,10 +28,26 @@ A lightweight, provider-neutral template for pairing **curated engineering knowl
    .venv-graphify/bin/graphify query "checkout" --graph ./.ks-cache/my-project/graphify-out/graph.json --budget 800 --depth 2
    ```
 
+## Documents
+Each document has a Bulgarian counterpart (`*.bg.md`) with the same structure.
+- [`docs/ADOPTION.md`](docs/ADOPTION.md): new and existing projects, plan-then-`--apply`, the 11 bootstrap steps, dirty trees, local-only, monorepo, multi-repo, archived and client-confidential projects
+- [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md): pinned skill managers, adaptive profiles, desired-state manifest versus observed inventory, approval states, no silent upgrades
+- [`docs/KNOWLEDGE-LIFECYCLE.md`](docs/KNOWLEDGE-LIFECYCLE.md): session lifecycle and leases, append-only decision records, documentation versus code-graph freshness, bounded retrieval
+- [`docs/CROSS-DEVICE.md`](docs/CROSS-DEVICE.md): synchronisation model, Windows (PowerShell) and Linux (bash) install examples
+- [`docs/SECURITY-AND-LIMITATIONS.md`](docs/SECURITY-AND-LIMITATIONS.md): secrets, prompt-injection framing, export allowlists, hook safety, known limitations
+- [`examples/decision-record.template.json`](examples/decision-record.template.json): decision record with every field and placeholder values
+
+## Verified vs example
+**Verified** means exercised by the reference implementation's acceptance run (2026-12-01, throwaway project, simulated devices) or its automated tests (61 passing). The reference runtime is not shipped in this module, so these results are reported, not re-runnable from here.
+- Verified: project registration and adoption (including a second-device link); proportional documentation generation; approved-capability install in a test environment; append-only decisions with byte-identical supersession; code-graph refresh and no-op; documentation flagging and semantic review; checkpointing; concurrent sessions not interrupting each other; interruption recovery; offline-then-reconnect sync between independent clones; resuming with a different agent on another simulated device; bounded retrieval; offline explorer; secret commit blocked and gitleaks clean; idempotent re-run.
+- **Example only (not verified live):** hook JSON in `adapters/`, `config/knowledge.example.json`, the install snippets in [`docs/CROSS-DEVICE.md`](docs/CROSS-DEVICE.md), the skeleton manifest entry in [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md), the Linux path and the Gemini fragment.
+- Not verified at all: a physical second device, Codex session-end capture, Gemini hooks. See [`docs/SECURITY-AND-LIMITATIONS.md`](docs/SECURITY-AND-LIMITATIONS.md).
+
 ## Contents
+- `docs/`: adoption, capabilities, lifecycle, cross-device and security documents (EN/BG)
 - `config/`: portable `knowledge.example.json` and default-deny `.graphifyignore.example`
 - `schemas/`: JSON schemas for durable knowledge records, derived graph metadata, and the static portfolio demo graph
 - `adapters/`: composable hook/wrapper fragments for Claude Code, Codex CLI, and Gemini CLI
-- `examples/`: sanitized example decision, handoff, and cross-project index records
+- `examples/`: sanitized example decision, handoff, and cross-project index records, plus the decision-record template
 - `demo/`: illustrative static knowledge graph fixture (`portfolio-knowledge-graph.demo.json`) and Astro/CSP route proposal
 - `LICENSE` & `THIRD-PARTY-NOTICES.md`: MIT license for this template and Apache-2.0 / MIT attribution for Graphify
