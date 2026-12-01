@@ -1,0 +1,27 @@
+{
+  "description": "Opt-in Gemini CLI hook example (verify against your installed authenticated Gemini CLI version; fall back to explicit CLI wrapper if unavailable).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${KS_SCRIPT_PATH}\" --config \"${KS_CONFIG_PATH}\" session-start --project \"${KS_PROJECT_ID}\" --provider gemini --session-id \"${KS_SESSION_ID:-gemini-active}\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${KS_SCRIPT_PATH}\" --config \"${KS_CONFIG_PATH}\" session-end --project \"${KS_PROJECT_ID}\" --provider gemini --session-id \"${KS_SESSION_ID:-gemini-active}\""
+          }
+        ]
+      }
+    ]
+  }
+}
