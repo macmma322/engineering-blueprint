@@ -8,7 +8,7 @@ Record system boundaries, data ownership, contracts, failure modes, deployment t
 
 ## Design, UX and motion
 
-Start with the primary user task and the product audience. Define hierarchy, responsive behavior, keyboard and touch behavior, accessible names, loading and failure states, reduced-motion behavior and a truthful fallback for advanced visuals. Use CSS or platform APIs before adding a runtime. Measure real interactions on target devices.
+Start with the primary user task and the product audience. Define hierarchy, responsive behavior, keyboard and touch behavior, accessible names, loading and failure states, reduced-motion behavior and a truthful fallback for advanced visuals. Use CSS or platform APIs before adding a runtime. Measure real interactions on target devices. For applicable web-platform work, follow the required Modern Web Guidance workflow in the shared constitution (CLAUDE.md, section 10.1).
 
 ## Security and capability admission
 
