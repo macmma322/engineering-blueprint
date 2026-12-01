@@ -10,5 +10,6 @@
 | OSV-Scanner | Проверка на зависимости | Всеки проект | Сканирайте lockfile-ите и записвайте версията и източника на проверката. | [google/osv-scanner](https://github.com/google/osv-scanner) |
 | Playwright | Браузърна и end-to-end проверка | Уеб проекти | Използвайте синтетични акаунти и изолирани браузъри. Не прикачвайте личен профил. | [microsoft/playwright](https://github.com/microsoft/playwright) |
 | axe-core | Автоматизирани проверки за достъпност | Уеб проекти | Резултатите са сигнал и се допълват с проверки от клавиатура и screen reader. | [dequelabs/axe-core](https://github.com/dequelabs/axe-core) |
+| Modern Web Guidance | Съвместимост на браузърите, нативни уеб API, производителност и достъпен интерфейс | Claude Code, Codex, Antigravity, Gemini CLI и други | Код под Apache-2.0; ръководства под CC BY 4.0. Проверете точната ревизия, CLI изпълнението и телеметрията; задайте целеви браузъри за проекта. | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) |
 
 Публичният blueprint не инсталира тези инструменти и не твърди, че са безопасни по подразбиране. Използвайте актуалната документация и проверен локален манифест.
