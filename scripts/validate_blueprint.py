@@ -31,9 +31,19 @@ REQUIRED_CAPABILITY_FIELDS = {
     "data_classes", "rollback",
 }
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+SECRET_PREFIXES = (
+    "sk-" + "ant-",
+    "sk-" + "proj-",
+    "gh" + "p_",
+    "gh" + "o_",
+    "github_" + "pat_",
+    "ms" + "y_",
+)
 SECRET_RE = re.compile(
-    r"(?:sk-ant-|ghp_|gho_|AKIA[0-9A-Z]{16}|BEGIN (?:RSA|OPENSSH|EC) PRIVATE KEY|"
-    r"C:\\Users\\nikol|/home/nikol)",
+    r"(?:"
+    + "|".join(re.escape(prefix) for prefix in SECRET_PREFIXES)
+    + r"|AKIA[0-9A-Z]{16}|BEGIN (?:RSA|OPENSSH|EC) PRIVATE KEY|"
+    + r"C:\\Users\\" + r"nikol|/home/" + r"nikol)",
     re.IGNORECASE,
 )
 
@@ -75,7 +85,7 @@ def main() -> int:
             continue
         rel = path.relative_to(ROOT)
         text = path.read_text(encoding="utf-8", errors="replace")
-        if path.name != "validate_blueprint.py" and SECRET_RE.search(text):
+        if SECRET_RE.search(text):
             errors.append(f"secret-like token or personal path detected in {rel}")
         if path.suffix.lower() == ".md":
             for target in LINK_RE.findall(text):
