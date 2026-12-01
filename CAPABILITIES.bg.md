@@ -4,8 +4,8 @@
 
 | Възможност | Предназначение | Доставчици | Цена и сигурност | Официален източник |
 |---|---|---|---|---|
-| Vercel Skills | Откриване, инсталиране и заключване на умения | Claude Code, Codex, Gemini CLI и други | Open-source CLI. Проверете съдържанието и телеметрията преди употреба. | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
-| Skillfish | Откриване между агенти, пакети и манифести за възстановяване | Множество CLI агенти | Open-source CLI. Проверете достъпа до GitHub и телеметрията преди употреба. | [knoxgraeme/skillfish](https://github.com/knoxgraeme/skillfish) |
+| Vercel Skills 1.9.1 | Откриване, инсталиране и заключване на умения | Claude Code, Codex, Gemini CLI и други | MIT пакет. Заключвайте версията на пакета и точния Git commit. Проверете съдържанието и телеметрията преди употреба. | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
+| Skillfish 1.0.39 | Откриване между агенти, пакети и манифести за възстановяване | Множество CLI агенти | AGPL-3.0 пакет. Заключвайте версията на пакета и точните референции в манифеста. Проверете достъпа до GitHub и телеметрията преди употреба. | [knoxgraeme/skillfish](https://github.com/knoxgraeme/skillfish) |
 | Gitleaks | Сканиране за тайни | Всеки локален workflow | Предпочитайте локално сканиране. Не качвайте частен код към хоствани скенери. | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) |
 | OSV-Scanner | Проверка на зависимости | Всеки проект | Сканирайте lockfile-ите и записвайте версията и източника на проверката. | [google/osv-scanner](https://github.com/google/osv-scanner) |
 | Playwright | Браузърна и end-to-end проверка | Уеб проекти | Използвайте синтетични акаунти и изолирани браузъри. Не прикачвайте личен профил. | [microsoft/playwright](https://github.com/microsoft/playwright) |
