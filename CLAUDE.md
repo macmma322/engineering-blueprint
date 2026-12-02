@@ -246,6 +246,41 @@ Verify with the cheapest sufficient method, in this order:
 
 ## 10. Frontend and motion (delete if not applicable)
 
+### 10.1 Modern Web Guidance — required for applicable web work
+
+- For web-platform work, actively invoke the approved `modern-web-guidance`
+  skill before choosing an implementation, changing an existing pattern or
+  reviewing non-trivial browser-facing code. Installation alone is not use.
+  This applies to websites, web apps and browser-based interfaces regardless
+  of framework or which agent performs the task.
+- Consult relevant guides for HTML, CSS, JavaScript browser APIs, responsive
+  layouts, UI components, animations, accessibility, browser security,
+  compatibility and performance. Pure copy edits, server-only changes and
+  unrelated kernel, game or native desktop tasks do not require a lookup.
+- Discover the installed capability using the provider's native mechanism and
+  follow its documented search/retrieval workflow. Use focused, non-sensitive
+  search terms. For Chrome extension work, use the separate
+  `chrome-extensions` skill when available and approved.
+- Determine the project's supported browsers first. Respect its explicit
+  compatibility target; otherwise use Baseline Widely available as the
+  starting point. Prefer supported native platform features when they simplify
+  the solution; retain justified dependencies and progressive fallbacks.
+  Do not adopt a newer API merely because it exists.
+- Cross-check material compatibility, security or API claims with current
+  authoritative documentation and validate the resulting implementation in
+  the project's target browsers. Guidance complements design skills,
+  browser automation and existing tests; it does not replace them.
+- Use only admitted capabilities under the existing security and permission
+  rules. If the skill is missing, unapproved or fails, disclose the limitation
+  and use authoritative web documentation instead when permitted. Do not
+  silently reinstall, bypass permissions or claim that a guide was consulted.
+- In the closeout for non-trivial applicable work, record the guide IDs or
+  titles actually consulted, the browser target, relevant decisions and
+  verification results. If no applicable guide was found, record that fact.
+  Do not perform redundant lookups for the same unchanged task context.
+
+### 10.2 Frontend and motion rules
+
 - Animation must communicate state, hierarchy, continuity, progress,
   feedback or spatial relationship. Never animate only because it is
   possible.
