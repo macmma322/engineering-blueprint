@@ -10,5 +10,6 @@ This list is deliberately small. Every item remains subject to local review, exa
 | OSV-Scanner | Dependency vulnerability checks | Any repository | Run against lockfiles and record the version. Review network and database behavior. | [google/osv-scanner](https://github.com/google/osv-scanner) |
 | Playwright | Browser and end-to-end verification | Web projects | Use synthetic accounts and isolated browsers. Never attach a personal browser profile. | [microsoft/playwright](https://github.com/microsoft/playwright) |
 | axe-core | Automated accessibility checks | Web projects | Treat results as a signal and pair them with keyboard and screen-reader acceptance. | [dequelabs/axe-core](https://github.com/dequelabs/axe-core) |
+| Modern Web Guidance | Browser compatibility, native web APIs, performance and accessible UI guidance | Claude Code, Codex, Antigravity, Gemini CLI and others | Apache-2.0 code; CC BY 4.0 guide content. Review exact revision, CLI execution and telemetry; use project-specific browser targets. | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) |
 
 The public blueprint does not install these tools, claim that they are safe by default or require a specific subscription. Use the provider's current documentation and a reviewed local manifest.

@@ -34,26 +34,43 @@ Then fill in section 0 and delete what does not apply. Already have a
 | -------------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
 | Setup guide          | [SETUP.md](SETUP.md)                                                     | [SETUP.bg.md](SETUP.bg.md)               |
 | The rules            | [CLAUDE.md](CLAUDE.md)                                                   | English only (agents read it as written) |
-| Capability catalogue | [CAPABILITIES.md](CAPABILITIES.md)                                      | [Български](CAPABILITIES.bg.md)       |
-| Skill manager guide   | [MANAGERS.md](MANAGERS.md)                                               |                                          |
+| Optional profiles    | [PROFILES.md](PROFILES.md)                                               |                                          |
+| Lifecycle workflows  | [WORKFLOWS.md](WORKFLOWS.md)                                             |                                          |
+| Provider adapters    | [AGENTS.example.md](AGENTS.example.md), [GEMINI.example.md](GEMINI.example.md) |                                    |
+| Capability catalogue | [CAPABILITIES.md](CAPABILITIES.md)                                       | [CAPABILITIES.bg.md](CAPABILITIES.bg.md) |
+| Skill manager guide  | [MANAGERS.md](MANAGERS.md)                                               |                                          |
+| Manifest example     | [MANIFEST.example.json](MANIFEST.example.json)                           |                                          |
 | Example project file | [examples/CLAUDE.project-example.md](examples/CLAUDE.project-example.md) |                                          |
+| Release history      | [CHANGELOG.md](CHANGELOG.md)                                             |                                          |
 
 The guide covers prerequisites, new and existing projects, personal
 (user-level) setup, checking that it loaded, customising, updating and
 troubleshooting, on Windows, macOS and Linux.
 
-Optional [profiles](PROFILES.md), [new/adopt/resume workflows](WORKFLOWS.md),
-provider-neutral adapter examples and a [sanitized manifest example](MANIFEST.example.json)
-extend the portable core. They are guidance and examples. They do not enforce
-permissions, install tools, grant model access or certify a capability.
+## Scope and boundaries
 
-The [manager guide](MANAGERS.md) covers exact package versions, commit-pinned
-Vercel Skills and Skillfish installations, lockfile previews and the review
-boundary for a capability. Convenience commands that follow a moving branch
-are labelled as unpinned.
+This repository keeps five layers deliberately distinct:
 
-**What it is not:** it does not install Claude Code, give access to models or
-configure other tools. It is plain Markdown that Claude Code reads as context.
+- **Public reusable engineering guidance:** `CLAUDE.md`, `PROFILES.md`,
+  `WORKFLOWS.md`, `SETUP.md`, and `SETUP.bg.md` are plain Markdown instructions
+  for coding agents and engineers.
+- **Native provider configuration:** `AGENTS.example.md` and `GEMINI.example.md`
+  are thin example entrypoints. Native permissions, sandboxes, model access,
+  and agent definitions remain configured in each provider's own CLI.
+- **Optional external capabilities:** `CAPABILITIES.md`, `CAPABILITIES.bg.md`,
+  `MANAGERS.md`, and `MANIFEST.example.json` document reviewed starting points,
+  commit-pinned Vercel Skills (`1.9.1`) and Skillfish (`1.0.39`) workflows, and
+  unpinned convenience boundaries. Nothing is installed automatically.
+- **Verified automation:** `scripts/validate_blueprint.py` and CI check manifest
+  JSON syntax, local Markdown links, license presence, and secret/path hygiene.
+  Guidance files themselves do not enforce permissions or verify code.
+- **Private workstation recovery:** machine-specific inventories, recovery
+  scripts, and private configurations live outside this public repository and
+  are never published here.
+
+**What it is not:** it does not install Claude Code, Codex, or Gemini CLI,
+grant access to models or subscriptions, enforce permissions, or provide an
+automated multi-agent orchestrator.
 
 ## Contributing
 
@@ -80,7 +97,9 @@ with it.
   Linux.
 - **Самите правила:** [CLAUDE.md](CLAUDE.md), на английски, защото агентите
   ги четат такива, каквито са написани.
-- **Допълнителни профили:** [PROFILES.md](PROFILES.md) и
-  [WORKFLOWS.md](WORKFLOWS.md). Те са по избор и служат като насоки.
+- **Допълнителни профили:** [PROFILES.md](PROFILES.md),
+  [WORKFLOWS.md](WORKFLOWS.md), [CAPABILITIES.bg.md](CAPABILITIES.bg.md) и
+  [MANAGERS.md](MANAGERS.md). Те са по избор и служат като насоки, без да
+  инсталират инструменти или да променят права.
 - **Онлайн:** <https://nikolay-georgiev.dev/bg/open-source>
 - **Лиценз:** [MIT](LICENSE).
