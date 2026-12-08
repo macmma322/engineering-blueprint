@@ -1,0 +1,131 @@
+# RTK Token Optimization (`rtk-oss` — Apache-2.0)
+
+Status: **ADMITTED AS OPTIONAL / PROJECT-SCOPED AGENT-EFFICIENCY CAPABILITY** (global provider rollout requires explicit owner approval).
+
+---
+
+## 1. Upstream Provenance & Licensing
+
+| Distribution | License | Scope | Admission Decision |
+|---|---|---|---|
+| **`rtk-oss`** (`--no-default-features`) | **Apache-2.0** | Pure open-source CLI + hook core; zero BUSL-1.1 code | **ADMITTED (Preferred)** |
+| `rtk` (default build) | Apache-2.0 + BUSL-1.1 (`rtk-engine` Additional Use Grant) | Links proprietary compression engine | Not needed while `rtk-oss` covers workflows |
+| `rtk-proxy` | BUSL-1.1 | Separate API proxy daemon | **REJECTED** (no credential/API proxying authorized) |
+| RTK Pro | Commercial paid | Paid tier | **REJECTED** (zero-additional-expenditure policy) |
+
+### Pinned Release (Verified 2026-12-08)
+- **Repository**: `https://github.com/rtk-ai/rtk`
+- **Pinned Stable Tag**: `v1.3.0` (published `2026-11-30`)
+- **Windows x86_64 archive**: `rtk-oss-x86_64-pc-windows-msvc.zip` (`5,935,452` bytes)
+  - Official `checksums.txt` SHA-256: `dafffdafcaf7213a5ce125e5d1ffe17207ce93bbb7b69214199b0bef11dc1341`
+  - Extracted `rtk.exe` SHA-256: `32f472f466b792232e763e420d3f8d07e82256ce4cf5aef7d832bc07be3a06ec`
+- **Linux x86_64 archive**: `rtk-oss-x86_64-unknown-linux-musl.tar.gz` (`6,200,491` bytes, verify against release `checksums.txt` before extraction)
+
+---
+
+## 2. Security & Dependency Audit Summary
+
+### Verified Pass Controls
+1. **Permission Boundary Preservation**: Tested `rtk rewrite` with an isolated Claude settings file (`CLAUDE_CONFIG_DIR`) containing explicit `deny`, `ask`, and `allow` rules:
+   - `allow` match (`git status`) → exit `0` (`rtk git status`)
+   - `deny` match (`git push --force origin main`) → exit `2` (empty stdout; defers to host deny)
+   - Compound chain containing `deny` (`git status && rm -rf /tmp/foo`) → exit `2` (entire chain denied)
+   - `ask` match (`git reset --hard HEAD~1`) → exit `1` (no rewrite; unchanged command handed to host approval)
+   - Unmatched command (`git log -n 5`) → exit `3` (rewrite printed; host approval still required)
+   - Command substitution (`echo $(whoami)`) → exit `1` (never rewritten)
+2. **Exit-Code Preservation**: Verified exact exit code passthrough on `0`, `1`, and `42` (`rtk proxy`), plus `rc=1` on failing test runs and `tsc` errors.
+3. **Telemetry & Network Hygiene**:
+   - `[telemetry] enabled = false` by default and GDPR explicit consent (`consent_given = Some(true)`) required in `src/core/telemetry.rs`.
+   - Enforce `RTK_TELEMETRY_DISABLED=1` in all provider environments and `enabled = false` in `config.toml`.
+   - Never run `rtk-proxy`, external model delegation, community pipelines, or credential forwarding.
+4. **Raw-Output Recoverability**: Default `[retriever] mode = "sqlite"` stores elided output locally (`rtk recall <hash> --full`) so agents recover complete diagnostics **without re-running state-changing commands**.
+
+### Documented Findings & Mitigations
+1. **Upstream `Cargo.lock` Advisories (OSV Audit of 345 crates in `v1.3.0`)**:
+   - 6 transitive crates carry advisories in `v1.3.0`: `serde_json 1.0.154` (`RUSTSEC-2026-0649/0650/0659`), `chrono 0.4.45` (`RUSTSEC-2026-0543`), `cookie 0.18.2` (`GHSA-8wcq-xq25-7fhm`/`RUSTSEC-2026-0594`), `crossbeam-epoch 0.9.18` (`RUSTSEC-2026-0204`), `rustix 1.1.4` (`RUSTSEC-2026-0486`), `url 2.5.8` (`RUSTSEC-2026-0592`).
+   - **Mitigation**: Restrict `rtk-oss` to trusted local developer CLI output only; keep network/telemetry/proxy disabled; upgrade once upstream ships a stable release updating these crates (or build `rtk-oss --no-default-features` locally with patched lockfile).
+2. **Windows Native Caveats**:
+   - `rtk ls` fails (`rc=1`) on native Windows PowerShell without POSIX `ls` on `PATH` — exclude `ls` in `config.toml` on Windows.
+   - `rtk init -g --gemini` generates a `#!/bin/bash` wrapper (`rtk-hook-gemini.sh`) and is global-only; native Windows Gemini CLI requires a PowerShell/native command hook or Git Bash, and `-v --dry-run` prints `settings.json` contents (redact/remove plaintext secrets before running verbose dry-runs).
+   - On Windows, `dirs::home_dir()` reads the OS profile unless `CLAUDE_CONFIG_DIR` is set.
+3. **Diagnostic Truncation on Failing Tests**:
+   - Observed `rtk test python <failing_test>` reduced `1,016 B → 196 B` and preserved `rc=1` + `skipped=1`, **but hid the assertion message and `UserWarning` behind `[full output: rtk recall <hash>]`**.
+   - **Rule**: Never treat RTK's default `RTK.md` instruction ("Treat it as the complete result") as overriding engineering evidence rules. Always run `rtk recall <hash> --full` on any failure/warning/skip.
+
+---
+
+## 3. Evidence-Preservation Policy
+
+### Approved for Compressed Output (Default)
+- Routine `git status`, `git log`, `git branch`
+- Large directory/file discovery (`find`, `rg`, `grep`)
+- Routine passing builds and passing unit test runs (`cargo check`, passing `pytest`/`unittest`/`vitest`)
+
+### Mandatory Raw / Unfiltered Output (Bypass or Authoritative Artifact)
+Use `rtk bypass <cmd>`, `hooks.exclude_commands`, or capture authoritative raw logs directly for:
+- Independent security reviews and dependency audits (`cargo audit`, `npm audit`, OSV scans)
+- Final code reviews and merge/release verification
+- Database migrations and infrastructure diffs
+- Kernel or hardware qualification suites
+- Incident investigation and reproducibility checks
+- Any failed test, skipped-test audit, or warning-bearing run requiring full traceback diagnosis
+
+> **Never re-run a state-changing command just to recover raw output.** Use `rtk recall <hash> --full` to retrieve the stored raw output from local SQLite, or capture raw output up front via `rtk bypass`.
+
+---
+
+## 4. Controlled Benchmark Evidence (2026-12-08, Read-Only Local Repos)
+
+Measured across 14 read-only commands spanning a Next.js/TS app, a Rust+Python systems repo, a large Unity/docs game repo, and a Python governance repo (Windows 11, `rtk-oss 1.3.0`, isolated DB, telemetry disabled):
+
+| Workload Category | Command | Exit Raw/RTK | Raw Bytes | RTK Bytes | Byte Reduction | Latency Raw → RTK |
+|---|---|---:|---:|---:|---:|---:|
+| Next.js / TS repo | `git status` | 0 / 0 | 1,957 B | 1,288 B | +34.2% | 396 ms → 710 ms |
+| Next.js / TS repo | `git log -n 20` | 0 / 0 | 15,318 B | 6,728 B | +56.1% | 67 ms → 107 ms |
+| Next.js / TS repo | `tsc --noEmit` (failing) | 1 / 1 | 245 B | 634 B | -158.8% (hint overhead) | — |
+| Rust / Systems repo | `git status` | 0 / 0 | 278 B | 81 B | +70.9% | 89 ms → 187 ms |
+| Rust / Systems repo | `git log -n 20` | 0 / 0 | 12,565 B | 3,093 B | +75.4% | 62 ms → 117 ms |
+| Rust / Systems repo | `cargo check --workspace` | 0 / 0 | 712 B | 72 B | +89.9% | — |
+| Large Unity/Docs repo | `find docs` (1,600+ files) | 0 / 0 | 100,580 B | 2,690 B | +97.3% | 66 ms → 118 ms |
+| Large Unity/Docs repo | `git status` | 0 / 0 | 737 B | 397 B | +46.1% | 166 ms → 381 ms |
+| Python Governance repo | `unittest` (9 passing tests) | 0 / 0 | 1,349 B | 125 B | +90.7% | 1,589 ms → 2,221 ms |
+| Native Windows (caveat) | `ls` (without POSIX `ls`) | 0 / 1 | — | — | **FAILS (`rc=1`)** | Exclude on Windows |
+
+- **Aggregate across 14 benchmarked commands**: `158,244 B → 26,261 B` (**83.4% raw byte reduction**).
+- **`rtk gain` (excluding single 100 KB oversized output)**: `11.2K → 5.7K` estimated tokens (**49.4%**).
+- **Important Interpretation**: Tool-output token reduction (`49%–83%`) is **not** equal to total session/billing reduction; system prompts, tool schemas, file reads, reasoning tokens, and user context remain unchanged.
+
+---
+
+## 5. Non-Duplication with Existing Framework Layers
+
+| Layer | Responsibility | Does NOT Replace |
+|---|---|---|
+| **RTK (`rtk-oss`)** | Compresses noisy shell tool stdout/stderr before entering context | Code reading, architecture knowledge, prose style, model selection |
+| **Graphify Knowledge System** | Persistent cross-session knowledge graph, decisions, session hooks | Shell output compression |
+| **Caveman** | Concise agent-to-user and routine inter-agent prose | Raw CLI output filtering |
+| **Ponytail Ultra** | Implementation simplicity and anti-overengineering | Runtime token compression |
+| **Model Routing** | Role-to-model assignment (scouts vs implementers vs reviewers) | Tool output filtering |
+
+---
+
+## 6. Installation, Health Check & Rollback
+
+### Checksum-Verified Install (No Remote Pipe Scripts)
+1. Download `rtk-oss-<target>.zip` (or `.tar.gz`) and `checksums.txt` from `https://github.com/rtk-ai/rtk/releases/tag/v1.3.0`.
+2. Verify SHA-256 against `checksums.txt` before extracting (`Get-FileHash -Algorithm SHA256` on Windows, `sha256sum -c` on Linux).
+3. Place binary in an isolated toolchain `bin/` directory; set `RTK_TELEMETRY_DISABLED=1`.
+4. Copy `config.example.toml` into RTK's config directory.
+5. Preview any provider hook with `rtk -v init <provider-flags> --dry-run` before approving changes.
+
+### Health Checks
+```bash
+rtk --version                  # Must print rtk 1.3.0
+rtk telemetry status           # Must show enabled: no / RTK_TELEMETRY_DISABLED=1
+rtk rewrite "git status"       # Verifies hook rewrite decision without side effects
+rtk gain                       # Verifies local SQLite tracking without network traffic
+```
+
+### Rollback & Uninstall
+- Project-scoped: `rtk init --codex --uninstall` or remove `.agents/plugins/rtk` / `.codex/hooks.json` RTK entry.
+- Global (if later approved): `rtk init -g --agent claude --uninstall` (or restore timestamped backup of `~/.claude/settings.json` / `~/.gemini/settings.json`), then delete the isolated `rtk` binary and local SQLite DB.
