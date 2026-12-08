@@ -1,6 +1,6 @@
 # RTK Token Optimization (`rtk-oss` — Apache-2.0)
 
-Status: **ADMITTED AS OPTIONAL / PROJECT-SCOPED AGENT-EFFICIENCY CAPABILITY** (global provider rollout requires explicit owner approval).
+Status: **OPTIONAL PROJECT-SCOPED WORKFLOW FOR REVIEWED HARDENED BUILDS**. The upstream v1.3.0 binary is reference evidence. Global hooks require owner approval.
 
 ---
 
@@ -8,7 +8,7 @@ Status: **ADMITTED AS OPTIONAL / PROJECT-SCOPED AGENT-EFFICIENCY CAPABILITY** (g
 
 | Distribution | License | Scope | Admission Decision |
 |---|---|---|---|
-| **`rtk-oss`** (`--no-default-features`) | **Apache-2.0** | Pure open-source CLI + hook core; zero BUSL-1.1 code | **ADMITTED (Preferred)** |
+| **`rtk-oss`** (`--no-default-features`) | **Apache-2.0** | Pure open-source CLI + hook core; zero BUSL-1.1 code | **Hardened build preferred after local qualification** |
 | `rtk` (default build) | Apache-2.0 + BUSL-1.1 (`rtk-engine` Additional Use Grant) | Links proprietary compression engine | Not needed while `rtk-oss` covers workflows |
 | `rtk-proxy` | BUSL-1.1 | Separate API proxy daemon | **REJECTED** (no credential/API proxying authorized) |
 | RTK Pro | Commercial paid | Paid tier | **REJECTED** (zero-additional-expenditure policy) |
@@ -43,7 +43,7 @@ Status: **ADMITTED AS OPTIONAL / PROJECT-SCOPED AGENT-EFFICIENCY CAPABILITY** (g
 ### Documented Findings & Mitigations
 1. **Upstream `Cargo.lock` Advisories (OSV Audit of 345 crates in `v1.3.0`)**:
    - 6 transitive crates carry advisories in `v1.3.0`: `serde_json 1.0.154` (`RUSTSEC-2026-0649/0650/0659`), `chrono 0.4.45` (`RUSTSEC-2026-0543`), `cookie 0.18.2` (`GHSA-8wcq-xq25-7fhm`/`RUSTSEC-2026-0594`), `crossbeam-epoch 0.9.18` (`RUSTSEC-2026-0204`), `rustix 1.1.4` (`RUSTSEC-2026-0486`), `url 2.5.8` (`RUSTSEC-2026-0592`).
-   - **Mitigation**: Restrict `rtk-oss` to trusted local developer CLI output only; keep network/telemetry/proxy disabled; upgrade once upstream ships a stable release updating these crates (or build `rtk-oss --no-default-features` locally with patched lockfile).
+   - **Historical test constraint**: Restricted `rtk-oss` to trusted local developer CLI output only; keep network/telemetry/proxy disabled; upgrade once upstream ships a stable release updating these crates (or build `rtk-oss --no-default-features` locally with patched lockfile).
 2. **Windows Native Caveats**:
    - `rtk ls` fails (`rc=1`) on native Windows PowerShell without POSIX `ls` on `PATH` — exclude `ls` in `config.toml` on Windows.
    - `rtk init -g --gemini` generates a `#!/bin/bash` wrapper (`rtk-hook-gemini.sh`) and is global-only; native Windows Gemini CLI requires a PowerShell/native command hook or Git Bash, and `-v --dry-run` prints `settings.json` contents (redact/remove plaintext secrets before running verbose dry-runs).
@@ -111,12 +111,12 @@ Measured across 14 read-only commands spanning a Next.js/TS app, a Rust+Python s
 
 ## 6. Installation, Health Check & Rollback
 
-### Checksum-Verified Install (No Remote Pipe Scripts)
-1. Download `rtk-oss-<target>.zip` (or `.tar.gz`) and `checksums.txt` from `https://github.com/rtk-ai/rtk/releases/tag/v1.3.0`.
-2. Verify SHA-256 against `checksums.txt` before extracting (`Get-FileHash -Algorithm SHA256` on Windows, `sha256sum -c` on Linux).
-3. Place binary in an isolated toolchain `bin/` directory; set `RTK_TELEMETRY_DISABLED=1`.
-4. Copy `config.example.toml` into RTK's config directory.
-5. Preview any provider hook with `rtk -v init <provider-flags> --dry-run` before approving changes.
+### Hardened Project-Scoped Install
+
+1. Review the pinned upstream source and dependency fixes. The hardened v1.3.0 build updates vulnerable dependencies to \`serde_json 1.0.157\`, \`cookie 0.18.3\`, \`crossbeam-epoch 0.9.21\`, \`rustix 1.1.6\`, and \`url 2.5.9\`.
+2. Build the OSS variant with \`--no-default-features\` and the reviewed lockfile. Scan that exact lockfile and record the resulting binary's digest.
+3. Place the verified binary in an isolated toolchain directory. Set \`RTK_TELEMETRY_DISABLED=1\` for the process and point it at the project-scoped configuration.
+4. Verify exit codes and raw output on synthetic fixtures before composing a provider hook. Windows can use RTK for qualified Git commands and should keep native directory-listing commands.
 
 ### Health Checks
 ```bash
