@@ -24,6 +24,11 @@ REQUIRED_FILES = [
     "CHANGELOG.md",
     "examples/CLAUDE.project-example.md",
 ]
+RTK_HOOKS = {
+    "claude.PreToolUse.fragment.json": ("hooks", "claude"),
+    "codex.hooks.fragment.json": ("hooks", "codex"),
+    "antigravity.hooks.fragment.json": ("rtk-rewrite", "antigravity"),
+}
 REQUIRED_MANIFEST_FIELDS = {"schema_version", "project", "capabilities", "credentials"}
 REQUIRED_CAPABILITY_FIELDS = {
     "id", "source", "exact_revision", "scope", "providers", "status",
@@ -79,6 +84,17 @@ def main() -> int:
                     cap_missing = REQUIRED_CAPABILITY_FIELDS - set(cap.keys())
                     if cap_missing:
                         errors.append(f"capability[{idx}] missing fields: {sorted(cap_missing)}")
+
+    adapter_dir = ROOT / "modules/rtk-token-optimization/adapters"
+    for filename, (section, provider) in RTK_HOOKS.items():
+        try:
+            config = json.loads((adapter_dir / filename).read_text(encoding="utf-8"))
+            command = config[section]["PreToolUse"][0]["hooks"][0]["command"]
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            errors.append(f"{filename} must define the RTK hook")
+            continue
+        if command != f'"/replace-with-reviewed-absolute-path/rtk" hook {provider}':
+            errors.append(f"{filename} must use the reviewed absolute RTK path placeholder")
 
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or ".git" in path.parts:

@@ -113,19 +113,25 @@ Measured across 14 read-only commands spanning a Next.js/TS app, a Rust+Python s
 
 ### Hardened Project-Scoped Install
 
-1. Review the pinned upstream source and dependency fixes. The hardened v1.3.0 build updates vulnerable dependencies to \`serde_json 1.0.157\`, \`cookie 0.18.3\`, \`crossbeam-epoch 0.9.21\`, \`rustix 1.1.6\`, and \`url 2.5.9\`.
-2. Build the OSS variant with \`--no-default-features\` and the reviewed lockfile. Scan that exact lockfile and record the resulting binary's digest.
-3. Place the verified binary in an isolated toolchain directory. Set \`RTK_TELEMETRY_DISABLED=1\` for the process and point it at the project-scoped configuration.
+1. Review the pinned upstream source and dependency fixes. The hardened v1.3.0 build updates vulnerable dependencies to `serde_json 1.0.157`, `cookie 0.18.3`, `crossbeam-epoch 0.9.21`, `rustix 1.1.6`, and `url 2.5.9`.
+2. Build the OSS variant with `--no-default-features` and the reviewed lockfile. Scan that exact lockfile and record the source revision, lockfile SHA-256, and binary SHA-256.
+3. Place the verified binary in an isolated toolchain directory. Set `RTK_TELEMETRY_DISABLED=1` for the process and point it at the project-scoped configuration.
 4. Verify exit codes and raw output on synthetic fixtures before composing a provider hook. Windows can use RTK for qualified Git commands and should keep native directory-listing commands.
+5. The hook fragments use an absolute-path placeholder. Replace it with the path from the same qualification record and quote it for the provider's command shell. Compare that executable's SHA-256 with the record before enabling the hook. A version match alone provides no evidence of the patched build. Recheck the digest after replacing the binary. Use existing native commands if qualification fails.
 
 ### Health Checks
+
+Run each check using the exact path verified for the hook. For PowerShell, use `Get-FileHash -Algorithm SHA256` for the digest and invoke the quoted executable with `&`.
+
 ```bash
-rtk --version                  # Must print rtk 1.3.0
-rtk telemetry status           # Must show enabled: no / RTK_TELEMETRY_DISABLED=1
-rtk rewrite "git status"       # Verifies hook rewrite decision without side effects
-rtk gain                       # Verifies local SQLite tracking without network traffic
+RTK_BIN="/replace-with-reviewed-absolute-path/rtk"
+sha256sum "$RTK_BIN"                # Compare with the recorded hardened binary digest
+"$RTK_BIN" --version               # Expected rtk 1.3.0
+"$RTK_BIN" telemetry status        # Verify telemetry is disabled
+"$RTK_BIN" rewrite "git status"    # Verify the decision without executing the command
+"$RTK_BIN" gain                    # Verify local SQLite tracking
 ```
 
 ### Rollback & Uninstall
-- Project-scoped: `rtk init --codex --uninstall` or remove `.agents/plugins/rtk` / `.codex/hooks.json` RTK entry.
+- Project-scoped: remove the RTK entry from the provider configuration and preserve the other hooks.
 - Global (if later approved): `rtk init -g --agent claude --uninstall` (or restore timestamped backup of `~/.claude/settings.json` / `~/.gemini/settings.json`), then delete the isolated `rtk` binary and local SQLite DB.
