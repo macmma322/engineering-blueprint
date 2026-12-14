@@ -47,4 +47,4 @@ status_max_untracked = 15
 passthrough_max_chars = 2000
 
 [awareness]
-level = "minimal"
+level = "default"
