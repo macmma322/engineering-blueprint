@@ -66,12 +66,12 @@ Sources: [Claude Code memory](https://code.claude.com/docs/en/memory),
 ## 1. Get the files
 
 Clone the repository **next to** your project, not inside it, and choose an
-exact revision. `v2.0.0` is the latest tagged release; a full commit hash works
-in the same place.
+exact revision. This one is newer than the `v2.0.0` tag, which does not have the
+project profiles used in step 5.
 
 ```bash
 git clone https://github.com/macmma322/engineering-blueprint.git
-git -C engineering-blueprint checkout v2.0.0
+git -C engineering-blueprint checkout 7b68f63a8a560d698edbb3d862faa6c55766bf8b
 ```
 
 Read `CLAUDE.md` before you use it. It will steer your agent in every session.
