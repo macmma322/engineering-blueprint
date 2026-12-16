@@ -2,6 +2,23 @@
 
 The blueprint is guidance for an agent and its human owner. A Markdown rule does not enforce permissions, isolate files, prove a test, grant model access or authorize spending.
 
+## Which sections to read
+
+Pick the row that matches the project. Read those sections when the work touches them, and leave the rest out of the session.
+
+| Project | Sections |
+|---|---|
+| Any repository | Architecture · Security and capability admission · Lifecycle and learning |
+| Backend | Backend and data |
+| Frontend | Design, UX and motion · Web platform guidance |
+| Commercial website | Commercial websites · Design, UX and motion · Web platform guidance |
+| Full-stack | Backend and data · Design, UX and motion · Web platform guidance |
+| Game | Game development · Local-first 3D asset production |
+| Systems or kernel | Systems and kernel |
+| Embedded or electronics | Embedded and electronics |
+| AI application | AI applications · Backend and data |
+| Creative or 3D | Local-first 3D asset production · Design, UX and motion |
+
 ## Architecture
 
 Record system boundaries, data ownership, contracts, failure modes, deployment topology, rollback and the simplest viable alternative. Choose a separate service when deployment, ownership, scaling, security, compliance or fault-containment boundaries justify it.
@@ -42,6 +59,54 @@ Start with the primary user task and the product audience. Define hierarchy, res
   titles actually consulted, the browser target, relevant decisions and
   verification results. If no applicable guide was found, record that fact.
   Do not perform redundant lookups for the same unchanged task context.
+
+## Backend and data
+
+- Treat the schema, the API contract and the migration as one change. Read the real schema before writing a query.
+- Validate at every trust boundary, and check authorization on the server for each object, not only for each route.
+- Make a migration reversible, or state plainly that it is not. Run it against a copy with realistic data before production.
+- Define what happens on a timeout, a retry and a duplicate request. Payments and messages need an idempotency key.
+- Test against a real database of the same engine when behavior depends on it.
+
+## Commercial websites
+
+- Start with the one action a visitor should take, then the questions that stop them from taking it.
+- Publish only prices, claims, reviews and logos that the client has confirmed. Placeholder text never ships.
+- Collect the least personal data that works, say what happens to it, and test the form from submission to inbox.
+- Set budgets for loading and layout shift before choosing images, fonts or motion, and measure them on a mid-range phone.
+- Check titles, descriptions, structured data, redirects and language alternates on the built site.
+
+## Game development
+
+- Keep the rules of the game outside the engine where you can, so they run in fast tests without an editor.
+- Decide early what must be deterministic. Generation and saves that must match between machines use integers, not floating-point numbers.
+- Only one agent or person opens the engine project at a time. Parallel work goes to separate worktrees or to engine-free code.
+- A passing test does not show how a scene looks. Capture a real play session before calling visual work finished.
+- Version the save format from the first playable build and test an old save against new code.
+
+## Systems and kernel
+
+- Pin the toolchain and the target. Record the exact command that builds and boots the image.
+- Write down the memory, register and calling assumptions beside the unsafe code that depends on them.
+- Boot in an emulator in CI and check for an expected line of output with a timeout. A build that links is not a boot.
+- Test malformed and truncated input for every structure that crosses a boundary.
+- Never let an agent write to a real disk or firmware. A person does that, with a recovery path ready.
+
+## Embedded and electronics
+
+- Take pins, voltages and limits from the datasheet or the schematic. An agent must not guess them.
+- Put safety checks in front of anything that moves, and define the safe state for lost power, lost link and a stuck input.
+- Keep logic that does not need the board in code that runs on a computer, and test it there.
+- Flashing a device and powering an actuator are physical actions. A person approves each one.
+- Record the board, the tool version and the measured result of a bench test.
+
+## AI applications
+
+- Treat model output as untrusted input. Validate it against a schema before it reaches a tool, a query or a page.
+- Let the model choose among permitted actions. Code decides what is permitted.
+- Keep a small evaluation set with real failures in it, and run it before changing a prompt or a model.
+- Record the model version, the cost ceiling and what happens when the provider is unavailable.
+- Say what data leaves the machine and where it goes, and get consent where it is personal.
 
 ## Security and capability admission
 
