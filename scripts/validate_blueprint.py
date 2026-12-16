@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from render_capabilities import CATEGORIES, STATUSES, stale
+
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = [
     "LICENSE",
@@ -22,6 +24,7 @@ REQUIRED_FILES = [
     "SETUP.md",
     "SETUP.bg.md",
     "CHANGELOG.md",
+    "catalogue/capabilities.json",
     "examples/CLAUDE.project-example.md",
 ]
 RTK_HOOKS = {
@@ -34,6 +37,28 @@ REQUIRED_CAPABILITY_FIELDS = {
     "id", "source", "exact_revision", "scope", "providers", "status",
     "digest", "license", "cost", "tests", "permissions", "network",
     "data_classes", "rollback",
+}
+# The website and the CAPABILITIES tables are built from the catalogue, so a typo
+# in an enum would otherwise surface as a missing filter or an empty label there.
+CATALOGUE_ENUMS = {
+    "category": set(CATEGORIES),
+    "status": set(STATUSES),
+    "licenseClass": {
+        "oss", "source-available", "proprietary-free", "commercial", "service",
+        "standard", "mixed", "unlicensed", "private", "practice",
+    },
+    "cost": {"free", "free-tier", "subscription", "usage"},
+    "runs": {"local", "remote", "both"},
+    "activation": {"always", "on-demand", "web", "3d", "game", "ci", "approval", "none"},
+    "install": {"upstream", "blueprint", "builtin", "private", "none"},
+}
+CATALOGUE_LISTS = {
+    "providers": {"claude", "codex", "antigravity", "gemini"},
+    "os": {"windows", "macos", "linux"},
+    "profiles": {
+        "general", "backend", "frontend", "commercial", "fullstack",
+        "game", "systems", "embedded", "ai", "creative",
+    },
 }
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 SECRET_PREFIXES = (
@@ -53,8 +78,45 @@ SECRET_RE = re.compile(
 )
 
 
+def check_catalogue(errors: list[str]) -> None:
+    try:
+        data = json.loads((ROOT / "catalogue/capabilities.json").read_text(encoding="utf-8"))
+        entries = data["capabilities"]
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"catalogue/capabilities.json cannot be read: {exc}")
+        return
+    ids = [e.get("id") for e in entries]
+    errors += [f"catalogue: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for e in entries:
+        where = f"catalogue[{e.get('id')}]"
+        for field, allowed in CATALOGUE_ENUMS.items():
+            if e.get(field) not in allowed:
+                errors.append(f"{where}: {field} is {e.get(field)!r}")
+        for field, allowed in CATALOGUE_LISTS.items():
+            if not isinstance(e.get(field), list) or set(e[field]) - allowed:
+                errors.append(f"{where}: {field} is {e.get(field)!r}")
+        for field in ("name", "maintainer", "license"):
+            if not e.get(field):
+                errors.append(f"{where}: {field} is empty")
+        for field in ("summary", "limits"):
+            if not all(e.get(field, {}).get(lang) for lang in ("en", "bg")):
+                errors.append(f"{where}: {field} needs English and Bulgarian text")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("verified", "")):
+            errors.append(f"{where}: verified must be a date")
+        if e.get("url") is not None and not str(e["url"]).startswith("https://"):
+            errors.append(f"{where}: url must be https or null")
+        # Private tooling must never look downloadable.
+        if (e.get("licenseClass") == "private") != (e.get("install") == "private"):
+            errors.append(f"{where}: private license and private install go together")
+        if e.get("install") == "private" and e.get("url"):
+            errors.append(f"{where}: private tooling must not carry a link")
+    if not errors:
+        errors += [f"{rel} is out of date: run python scripts/render_capabilities.py" for rel in stale(write=False)]
+
+
 def main() -> int:
     errors: list[str] = []
+    check_catalogue(errors)
 
     for rel in REQUIRED_FILES:
         if not (ROOT / rel).is_file():
